@@ -96,6 +96,11 @@ create table if not exists public.certificates (
   updated_at timestamptz not null default now()
 );
 
+-- Links must be web links (no javascript: etc.)
+alter table public.projects drop constraint if exists projects_github_url_http;
+alter table public.projects add constraint projects_github_url_http
+  check (github_url is null or github_url ~* '^https?://');
+
 -- ---------- policies, grants, triggers for the three content tables ----------
 do $$
 declare t text;
@@ -124,6 +129,11 @@ begin
 end $$;
 
 grant select on public.admin_users to authenticated;
+
+-- Supabase's default grants include TRUNCATE / REFERENCES / TRIGGER, which RLS does not cover.
+revoke truncate, references, trigger on public.projects, public.experience, public.certificates, public.admin_users from anon, authenticated;
+revoke insert, update, delete on public.admin_users from anon, authenticated;
+revoke all on public.admin_users from anon;
 
 -- ---------- image storage ----------
 insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)

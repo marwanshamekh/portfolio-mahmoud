@@ -21,7 +21,7 @@
   // Paths saved for the site ("assets/...") are relative to the site root.
   function src(u) {
     if (!u) return '';
-    return /^(https?:|blob:|data:)/.test(u) || u.charAt(0) === '/' ? u : '../' + u;
+    return /^(https?:|blob:|data:)/.test(u) || u.charAt(0) === '/' ? u : '/' + u;
   }
   function slugify(s) {
     return String(s || '').toLowerCase().normalize('NFKD').replace(/[̀-ͯ]/g, '')
@@ -53,6 +53,7 @@
     down: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="m6 9 6 6 6-6"/></svg>',
     close: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6 6 18"/></svg>',
     out: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 16l-4-4 4-4M6 12h10"/></svg>',
+    key: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="8" cy="15" r="4"/><path d="m11 12 9-9M17 6l2 2M15 8l2 2"/></svg>',
     arrow: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 17 17 7M8 7h9v9"/></svg>',
   };
 
@@ -127,6 +128,7 @@
         '<div class="field"><label for="email">Email</label><input class="input" id="email" type="email" autocomplete="username" required></div>' +
         '<div class="field"><label for="password">Password</label><input class="input" id="password" type="password" autocomplete="current-password" required></div>' +
         '<button class="btn btn-dark btn-block" type="submit">Sign in</button>' +
+        '<button class="btn btn-light btn-block btn-sm" type="button" id="forgot">Forgot password?</button>' +
       '</form></div>';
     $('#email').focus();
     $('#loginForm').onsubmit = function (e) {
@@ -138,6 +140,68 @@
         .then(function (res) {
           if (res.error) renderLogin(res.error.message === 'Invalid login credentials' ? 'Wrong email or password.' : res.error.message);
         });
+    };
+    $('#forgot').onclick = function () { renderForgot($('#email').value.trim()); };
+  }
+
+  function renderForgot(email, sent) {
+    app.className = 'auth';
+    app.innerHTML = '<div class="auth-card">' + brand() +
+      '<h1>Reset password</h1>' +
+      (sent
+        ? '<p>If ' + esc(sent) + ' is an account here, a reset link is on its way. Open it on this device to choose a new password.</p>' +
+          '<button class="btn btn-dark btn-block" id="back">Back to sign in</button>'
+        : '<p>Enter your email and we will send you a link to choose a new password.</p>' +
+          '<form id="forgotForm" novalidate><div class="field"><label for="email">Email</label>' +
+          '<input class="input" id="email" type="email" autocomplete="username" required value="' + esc(email || '') + '"></div>' +
+          '<button class="btn btn-dark btn-block" type="submit">Send reset link</button>' +
+          '<button class="btn btn-light btn-block btn-sm" type="button" id="back">Back to sign in</button></form>') +
+      '</div>';
+    $('#back').onclick = function () { renderLogin(); };
+    var f = $('#forgotForm');
+    if (!f) return;
+    $('#email').focus();
+    f.onsubmit = function (e) {
+      e.preventDefault();
+      var em = $('#email').value.trim();
+      if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)) return toast('Please enter a valid email', true);
+      var btn = $('button[type=submit]', f);
+      btn.disabled = true;
+      sb.auth.resetPasswordForEmail(em, { redirectTo: location.origin + '/admin/' }).then(function (res) {
+        if (res.error) { btn.disabled = false; return fail(res.error); }
+        renderForgot(em, em);
+      });
+    };
+  }
+
+  // Set a new password: after a reset link, or from "Change password".
+  function renderNewPassword(fromReset) {
+    app.className = 'auth';
+    app.innerHTML = '<div class="auth-card">' + brand() +
+      '<h1>' + (fromReset ? 'Choose a new password' : 'Change password') + '</h1><p>At least 10 characters.</p>' +
+      '<form id="pwForm" novalidate>' +
+        '<div class="field"><label for="pw1">New password</label><input class="input" id="pw1" type="password" autocomplete="new-password" required minlength="10"></div>' +
+        '<div class="field"><label for="pw2">Repeat new password</label><input class="input" id="pw2" type="password" autocomplete="new-password" required minlength="10"></div>' +
+        '<button class="btn btn-dark btn-block" type="submit">Save password</button>' +
+        (fromReset ? '' : '<button class="btn btn-light btn-block btn-sm" type="button" id="back">Cancel</button>') +
+      '</form></div>';
+    $('#pw1').focus();
+    var back = $('#back');
+    if (back) back.onclick = function () { renderShell(); };
+    $('#pwForm').onsubmit = function (e) {
+      e.preventDefault();
+      var a = $('#pw1').value, b = $('#pw2').value;
+      if (a.length < 10) return toast('Use at least 10 characters', true);
+      if (a !== b) return toast('The two passwords do not match', true);
+      var btn = $('button[type=submit]', e.target);
+      btn.disabled = true;
+      sb.auth.updateUser({ password: a }).then(function (res) {
+        btn.disabled = false;
+        if (res.error) return fail(res.error);
+        toast('Password updated');
+        if (fromReset) onSession(res.data && res.data.user ? { user: res.data.user } : null);
+        else renderShell();
+      });
     };
   }
 
@@ -192,10 +256,11 @@
           nav('certificates', 'Certificates', ICON.certificates, counts.certificates) +
         '</div>' +
         '<div class="side-foot">' +
-          '<a class="live-card" href="../index.html" target="_blank" rel="noopener"><span class="dot-icon">' + ICON.arrow + '</span>' +
+          '<a class="live-card" href="/" target="_blank" rel="noopener"><span class="dot-icon">' + ICON.arrow + '</span>' +
             '<div><strong>View live site</strong><span>Opens in a new tab</span></div></a>' +
           '<div class="account"><span class="avatar">' + esc(initials(state.user.email)) + '</span>' +
             '<span class="account-email">' + esc(state.user.email) + '</span>' +
+            '<button class="icon-btn" id="chpw" title="Change password" aria-label="Change password">' + ICON.key + '</button>' +
             '<button class="icon-btn" id="logout" title="Sign out" aria-label="Sign out">' + ICON.out + '</button></div>' +
         '</div>' +
       '</aside>' +
@@ -205,6 +270,7 @@
       b.onclick = function () { go(b.getAttribute('data-view')); };
     });
     $('#logout').onclick = function () { sb.auth.signOut(); };
+    $('#chpw').onclick = function () { renderNewPassword(false); };
     renderMain();
   }
 
@@ -762,6 +828,11 @@
   sb = window.supabase.createClient(cfg.url, cfg.key, { auth: { persistSession: true, autoRefreshToken: true } });
   var lastUser;
   sb.auth.onAuthStateChange(function (event, session) {
+    if (event === 'PASSWORD_RECOVERY') {
+      lastUser = session && session.user ? session.user.id : null;
+      setTimeout(function () { state.user = session && session.user; renderNewPassword(true); }, 0);
+      return;
+    }
     var uid = session && session.user ? session.user.id : null;
     if (event === 'TOKEN_REFRESHED' || (event !== 'SIGNED_OUT' && uid && uid === lastUser)) return;
     lastUser = uid;
