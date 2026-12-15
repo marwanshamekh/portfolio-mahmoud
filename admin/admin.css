@@ -66,14 +66,14 @@ img { display: block; }
 .brand-name { font-weight: 600; font-size: 19px; letter-spacing: -.01em; }
 
 /* ---------- shell ---------- */
-.shell { min-height: 100%; padding: 22px; }
+.shell { min-height: 100%; }
 .frame {
-  background: var(--frame); border-radius: 36px; padding: 14px; min-height: calc(100vh - 44px);
+  background: var(--frame); padding: 14px; min-height: 100vh;
   display: grid; grid-template-columns: 250px minmax(0, 1fr); gap: 18px;
 }
 .side {
   background: var(--card); border-radius: var(--r-xl); padding: 18px 14px; display: flex; flex-direction: column;
-  position: sticky; top: 22px; height: calc(100vh - 72px);
+  position: sticky; top: 14px; height: calc(100vh - 28px); min-width: 0;
 }
 .side .brand { padding: 4px 6px 18px; }
 .side-label { font-size: 12.5px; color: var(--muted); margin: 18px 12px 6px; }
@@ -87,20 +87,21 @@ img { display: block; }
 .nav-item .count { margin-left: auto; font-size: 13px; color: var(--muted); }
 .nav-item.active { background: var(--ink); color: #fff; }
 .nav-item.active .count { color: var(--lemon); font-weight: 600; }
-.side-foot { margin-top: auto; display: grid; gap: 10px; }
+.side-foot { margin-top: auto; display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; min-width: 0; }
 .live-card {
+  min-width: 0;
   background: var(--lemon); border-radius: var(--r-lg); padding: 14px; display: flex; align-items: center; gap: 12px;
   text-decoration: none; color: var(--ink);
 }
 .live-card .dot-icon { width: 38px; height: 38px; border-radius: 50%; background: var(--ink); color: var(--lemon); display: grid; place-items: center; flex: none; }
 .live-card strong { display: block; font-size: 15px; }
 .live-card span { font-size: 13px; opacity: .75; }
-.account { display: flex; align-items: center; gap: 6px; padding: 6px 8px; }
+.account { display: flex; align-items: center; gap: 6px; padding: 6px 4px; min-width: 0; }
 .avatar {
   width: 34px; height: 34px; border-radius: 50%; background: var(--soft-2); display: grid; place-items: center;
   font: 600 13px var(--font); color: var(--ink-2); flex: none;
 }
-.account-email { font-size: 13px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1; }
+.account-email { font-size: 13px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1; min-width: 0; }
 .icon-btn {
   width: 36px; height: 36px; border-radius: 50%; border: 0; background: var(--soft); display: grid; place-items: center; flex: none;
 }
@@ -299,8 +300,7 @@ button.stat:hover { border-color: var(--ink); }
 
 /* ---------- responsive ---------- */
 @media (max-width: 960px) {
-  .shell { padding: 10px; }
-  .frame { grid-template-columns: 1fr; border-radius: 26px; padding: 10px; min-height: calc(100vh - 20px); }
+  .frame { grid-template-columns: 1fr; padding: 10px; }
   .side { position: static; height: auto; flex-direction: row; flex-wrap: wrap; align-items: center; gap: 8px; padding: 10px; }
   .side .brand { padding: 0 8px 0 4px; }
   .side-label, .live-card span, .account-email { display: none; }
