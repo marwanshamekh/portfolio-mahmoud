@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Engineering project by Mahmoud Shamekh.">
+  <meta name="theme-color" content="#0B0F19">
+  <meta name="robots" content="index, follow">
+  <meta name="author" content="Mahmoud Shamekh">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <meta http-equiv="Content-Security-Policy"
+    content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdnjs.cloudflare.com; font-src 'self' https://fonts.gstatic.com https://cdnjs.cloudflare.com; img-src 'self' data: https://grmerzcjmtcntorudfau.supabase.co; media-src 'self' https://grmerzcjmtcntorudfau.supabase.co; connect-src 'self' https://grmerzcjmtcntorudfau.supabase.co; object-src 'none'; base-uri 'self'; form-action 'none'">
+  <title>Project | Mahmoud Shamekh</title>
+
+  <link rel="icon" type="image/png" sizes="32x32" href="../favicon-32.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="../favicon-192.png">
+  <link rel="shortcut icon" href="../favicon.ico">
+  <link rel="apple-touch-icon" href="../apple-touch-icon.png">
+  <link rel="stylesheet" href="../css/base.css" />
+  <link rel="stylesheet" href="../css/components.css" />
+  <link rel="stylesheet" href="../css/home.css" />
+  <link rel="stylesheet" href="../css/responsive.css" />
+  <link rel="stylesheet" href="../css/project.css" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Anton&family=Bebas+Neue&family=Space+Mono:ital,wght@0,400;0,700;1,400&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300&display=swap"
+    rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
+</head>
+
+<body>
+
+  <div class="cursor-dot" id="cursorDot"></div>
+  <div class="cursor-ring" id="cursorRing"></div>
+
+  <header class="pj-topbar">
+    <div class="pj-topbar-inner">
+      <a href="../index.html" class="nav-logo" aria-label="Back to home">
+        <svg class="logo-img" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="50" cy="50" r="50" fill="currentColor" />
+          <text x="51" y="63" text-anchor="middle" font-family="Arial Black, sans-serif" font-size="40"
+            font-weight="900" fill="var(--bg, #fff)">MS</text>
+        </svg>
+        <div class="logo-text">
+          <span class="logo-first">MAHMOUD</span>
+          <span class="logo-last">SHAMEKH</span>
+        </div>
+      </a>
+      <a href="../index.html#projects" class="pj-back"><i class="fa-solid fa-arrow-left"></i> Back to work</a>
+    </div>
+  </header>
+
+  <main>
+    <div id="pjRoot" aria-busy="true"></div>
+  </main>
+
+  <footer class="pj-footer">
+    <div class="container">
+      <a href="../index.html#projects" class="btn-ghost">BACK TO ALL PROJECTS</a>
+      <p>&copy; 2026 Marwan Shamekh &mdash; All rights reserved</p>
+    </div>
+  </footer>
+
+  <script src="../js/supabase-config.js"></script>
+  <script src="../js/start-app.js"></script>
+  <!-- project-page.js renders the project, then starts js/app.js -->
+  <script src="../js/project-page.js"></script>
+</body>
+
+</html>
